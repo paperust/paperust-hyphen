@@ -60,13 +60,12 @@ assert_eq!(breaks, [Break { byte_offset: 5, inserts_hyphen: false }]);
 
 ## Building and testing
 
-All tools come from the Nix dev shell (`flake.nix`); the C++ oracle runs in Docker.
+All tools come from the Nix dev shell (`flake.nix`).
 
 ```sh
 nix develop -c just check   # cargo fmt --check, clippy -D warnings, tests
 nix develop -c just test    # tests only
 nix develop -c just words   # regenerate testdata/hyphen/words.txt
-just oracle                 # regenerate the tries and the reference breaks (Docker)
 ```
 
 The other Paperust libraries are git dependencies on `github.com/paperust/*`. To build this
@@ -85,7 +84,7 @@ CI (`.github/workflows/check.yaml`) checks out every library repository and `too
 the firmware repository next to this one (with the `SIBLINGS_TOKEN` secret), installs the shared
 configuration and runs `nix develop -c just check`.
 
-## Test data and oracles
+## Test data
 
 | Input | Golden | Produced by | Compared in |
 |---|---|---|---|
@@ -96,12 +95,10 @@ configuration and runs `nix develop -c just check`.
 `rus`, `ger` and the unknown `xx`), with and without the fallback, and compares the 7416 lines with
 the golden.
 
-The goldens are generated, never edited by hand: `just oracle` (command `hyphen`, the default)
-builds `tools/oracle/hyphen/main.cpp` against the sources of
-[papyrix-reader](https://github.com/bigbag/papyrix-reader) in a Linux container
-(`docker/oracle.Dockerfile`), exports the tries to `assets/` and writes the C++ break points of
-the word list. The C++ sources are a papyrix-reader checkout next to this repository, or
-`PAPYRIX_CPP`. The goldens are committed, so `just check` runs without Docker.
+The tries and the break points are frozen: they were made once by a C++ oracle on the code of
+[PapyriX](https://github.com/bigbag/papyrix-reader) (its program is in the history of this
+repository) and are now the project's own snapshots, with no generator in the tree (architecture
+review, D2). A change that alters the output updates them on purpose.
 
 The word list comes from `tools/gen_hyphen_words.py` (`just words`, byte-stable, sorted by code
 point): the words of the lorem ipsum sentences in `tools/prose.py`, long lorem words for every
@@ -110,7 +107,8 @@ language with patterns in plain, capitalised and upper case (`tools/lorem.py`), 
 scripts without patterns). This repository holds the only copy of `tools/lorem.py` and
 `tools/prose.py`: `tools/gen_books.py` of paperust-formats imports them from the paperust-hyphen
 checkout next to it (or `PAPERUST_HYPHEN_DIR`), so the reference books and the word list stay in
-step. After changing them, run `just words` and `just oracle` here and regenerate the books there.
+step. After changing them, run `just words` here, update the break points on purpose, and
+regenerate the books there.
 
 ## Paperust dependencies
 
@@ -126,7 +124,7 @@ Used by [paperust-layout](https://github.com/paperust/paperust-layout) and
 - [Features: reading](https://paperust-site.paperust.workers.dev/features/#reading)
 - [Settings: reading](https://paperust-site.paperust.workers.dev/guides/settings/#reading)
 - [Compared with other firmwares: book formats and layout](https://paperust-site.paperust.workers.dev/differences/#book-formats-and-layout)
-- [Verification: oracles](https://paperust-site.paperust.workers.dev/developers/verification/#oracles)
+- [Verification: snapshots](https://paperust-site.paperust.workers.dev/developers/verification/#snapshots)
 - [Building: library repositories](https://paperust-site.paperust.workers.dev/developers/building/#library-repositories)
 
 ## License
