@@ -2,8 +2,8 @@
 """Writes testdata/hyphen/words.txt: the words whose break points `just oracle hyphen` takes from
 the C++ hyphenation library (testdata/golden/hyphen/breaks.txt).
 
-The list holds the words of the reference books (tools/gen_books.py), long lorem words for every
-language with patterns (crates/paperust-hyphen/assets) in plain, capitalised and upper case, and
+The list holds the words of the reference books of paperust-formats (tools/prose.py), long
+lorem words for every language with patterns (assets/) in plain, capitalised and upper case, and
 tokens that test the edges: punctuation, digits, apostrophes, soft and non-breaking hyphens,
 dashes, combining text and scripts without patterns. Sorted by code point, one per line;
 byte-stable like the books.
@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ next to the generators
-import gen_books  # noqa: E402
 import lorem  # noqa: E402
+import prose  # noqa: E402
 
 LANGUAGES = ["de", "en", "es", "fr", "it", "ru", "uk"]
 
@@ -100,7 +100,7 @@ def main():
         else Path(__file__).resolve().parents[1] / "testdata/hyphen/words.txt"
     )
     words = set(EDGES)
-    for text in gen_books.EN + gen_books.RU:
+    for text in prose.EN + prose.RU:
         words.update(text.split())
     for language in LANGUAGES:
         for word in lorem.long_words(language, 8, "hyphen"):

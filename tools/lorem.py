@@ -1,5 +1,8 @@
 """Deterministic lorem ipsum text in many scripts for the test books and word lists.
 
+The only copy: paperust-formats/tools/gen_books.py imports it from the paperust-hyphen checkout
+next to it (or PAPERUST_HYPHEN_DIR), with tools/prose.py.
+
 Every word comes from a fixed vocabulary of meaningless words (transliterations of the classic
 Latin lorem ipsum and invented syllables), picked by a SHA-256 hash of the language, a seed and
 the position. No `random`, no `hash()`: the output is byte-stable across runs and Python versions.

@@ -8,7 +8,7 @@ use paperust_hyphen::Hyphenator;
 const LANGUAGES: [&str; 12] = ["none", "en", "ru", "de", "fr", "es", "it", "uk", "EN-us", "rus", "ger", "xx"];
 
 fn testdata(path: &str) -> String {
-    let full = format!("{}/../../testdata/{path}", env!("CARGO_MANIFEST_DIR"));
+    let full = format!("{}/testdata/{path}", env!("CARGO_MANIFEST_DIR"));
     std::fs::read_to_string(&full).unwrap_or_else(|error| panic!("cannot read {full}: {error}"))
 }
 
