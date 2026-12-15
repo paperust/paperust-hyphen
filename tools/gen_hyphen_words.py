@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes testdata/hyphen/words.txt: the words whose break points `just oracle hyphen` takes from
-the C++ hyphenation library (testdata/golden/hyphen/breaks.txt).
+"""Writes testdata/hyphen/words.txt: the words whose break points tests/breaks.rs compares with
+testdata/golden/hyphen/breaks.txt.
 
 The list holds the words of the reference books of paperust-formats (tools/prose.py), long
 lorem words for every language with patterns (assets/) in plain, capitalised and upper case, and

@@ -2,8 +2,8 @@
 //!
 //! A word can break at explicit hyphens and at the points found by Liang patterns of the book's
 //! language. Port of `lib/Hyphenation` of the C++ firmware; the pattern tries come from the
-//! `hypher` project and are exported from the C++ sources by `just oracle hyphen`.
-//! `tests/breaks.rs` compares the results with the C++ library.
+//! `hypher` project and were exported once from the C++ sources (`assets/*.trie`, frozen).
+//! `tests/breaks.rs` compares the results with frozen break points of the C++ library.
 
 mod chars;
 mod liang;

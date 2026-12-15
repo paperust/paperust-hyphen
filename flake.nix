@@ -1,5 +1,5 @@
 {
-  description = "paperust-hyphen: dev shell (build, tests; the C++ oracle runs in Docker)";
+  description = "paperust-hyphen: dev shell (build, tests)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 

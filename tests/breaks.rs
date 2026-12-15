@@ -1,5 +1,5 @@
 //! Compares break points with the C++ hyphenation library for every word in
-//! `testdata/hyphen/words.txt` and every language (`just oracle hyphen`).
+//! `testdata/hyphen/words.txt` and every language (a frozen snapshot of the C++ library).
 
 use std::fmt::Write as _;
 
