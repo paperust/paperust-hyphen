@@ -41,7 +41,7 @@ struct Language {
 
 macro_rules! trie {
     ($lang:literal) => {
-        include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/hyphenation/", $lang, ".trie")).as_slice()
+        include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/", $lang, ".trie")).as_slice()
     };
 }
 

@@ -1,9 +1,13 @@
 [package]
 name = "paperust-hyphen"
-description = "Hyphenation: explicit hyphens and Liang patterns for seven languages"
+description = "Hyphenation for an e-reader: explicit hyphens and Liang patterns for seven languages"
+keywords = ["hyphenation", "liang", "typesetting"]
+categories = ["text-processing"]
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+readme.workspace = true
 rust-version.workspace = true
 
 [dependencies]
