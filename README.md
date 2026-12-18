@@ -7,8 +7,9 @@ for Xteink e-paper readers. Given a word and the language of the book, it return
 where the word may break at the end of a line.
 [paperust-layout](https://github.com/paperust/paperust-layout) calls it while filling lines and
 picks the language of TXT and Markdown files from their first 4 KiB
-(`paperust_text::detect_language`); [paperust-formats](https://github.com/paperust/paperust-formats)
-picks it from the language in the metadata of EPUB and FB2 books.
+(`paperust_text::detect_language`); for EPUB and FB2 books it takes the language that
+[paperust-formats](https://github.com/paperust/paperust-formats) reads from their metadata and
+emits as an event.
 
 ## Features
 
@@ -115,8 +116,7 @@ regenerate the books there.
 - [paperust-text](https://github.com/paperust/paperust-text) (normal dependency): UTF-8 decoding of
   words.
 
-Used by [paperust-layout](https://github.com/paperust/paperust-layout) and
-[paperust-formats](https://github.com/paperust/paperust-formats).
+Used by [paperust-layout](https://github.com/paperust/paperust-layout).
 
 ## Documentation
 
