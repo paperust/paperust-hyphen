@@ -31,10 +31,13 @@ emits as an event.
 - Other languages from pattern files (`.hyph`, [Pattern files](#pattern-files)):
   `PatternFile::read` or `PatternFile::parse` checks a file and keeps it as it is, and
   `Hyphenator::with_patterns` hyphenates with it, by its letters, its minimum letters before and
-  after a break and its exceptions. The program decides where the files come from;
-  `normalize_language` turns a book's tag into the name of a file (`pt-BR` and `por` are `pt`,
-  `nob` is `nb`), `pattern_tags` gives the files to try for it (Norwegian `nb`, `nn` and `no`
-  stand in for each other) and `is_built_in` says when no file is needed.
+  after a break and its exceptions (a word of the exceptions breaks only where they say, never by
+  the fallback for words wider than a line: one without breaks is never broken, as in TeX). The
+  program decides where the files come from; `normalize_language` turns a book's tag into the name
+  of a file (`pt-BR` and `por` are `pt`, `nob` is `nb`; empty unless the primary subtag is 2 to 8
+  ASCII letters, `is_valid_tag`, so that a name it gives is safe in a path and in a line of text),
+  `pattern_tags` gives the files to try for it (Norwegian `nb`, `nn` and `no` stand in for each
+  other) and `is_built_in` says when no file is needed.
 - Words are prepared as the patterns expect them: punctuation and quotes around the word and a
   trailing footnote reference such as `[12]` are trimmed, Latin letters followed by a combining
   accent are composed, and letters are lowercased for Latin or Cyrillic. A word with a character
