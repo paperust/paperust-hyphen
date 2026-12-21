@@ -123,17 +123,30 @@ const ISO_639: [(&str, &str); 50] = [
     ("tur", "tr"),
 ];
 
+/// Whether `tag` is a language as pattern files name it: 2 to 8 ASCII lower-case letters, the
+/// rule of the header of a pattern file. Such a tag is safe as a file name and as a word of a
+/// line of text (no separator, dot, space or line break).
+pub fn is_valid_tag(tag: &str) -> bool {
+    (2..=file::MAX_TAG_LEN).contains(&tag.len()) && tag.bytes().all(|byte| byte.is_ascii_lowercase())
+}
+
 /// The language a tag names, as pattern files are named: its primary subtag in lower case,
 /// a three-letter ISO 639-2 code of a language with a two-letter one as that (`pt-BR` and `por`
-/// are `pt`, `DE_at` is `de`). Empty for an empty tag.
+/// are `pt`, `DE_at` is `de`). Empty unless the primary subtag is 2 to 8 ASCII letters
+/// ([`is_valid_tag`]), so that a result that is not empty is safe as a file name: `../x`,
+/// `a b`, `pl=x` and `pl\nfoo` give nothing.
 pub fn normalize_language(tag: &str) -> String {
     let primary: String = tag.chars().take_while(|c| *c != '-' && *c != '_').map(|c| c.to_ascii_lowercase()).collect();
+    if !is_valid_tag(&primary) {
+        return String::new();
+    }
     ISO_639.iter().find(|(long, _)| *long == primary).map_or(primary, |(_, short)| (*short).to_string())
 }
 
 /// The tags whose pattern files can hyphenate the language `language` ([`normalize_language`]),
 /// in the order to try them: the language itself, then for Norwegian the other written forms
-/// (Bokmål `nb`, Nynorsk `nn` and `no`, whose patterns are the same in hyph-utf8).
+/// (Bokmål `nb`, Nynorsk `nn` and `no`, whose patterns are the same in hyph-utf8). None for a
+/// language that is not a valid tag ([`is_valid_tag`]): every tag given is safe as a file name.
 pub fn pattern_tags(language: &str) -> impl Iterator<Item = &str> {
     let others: &[&'static str] = match language {
         "nb" => &["no", "nn"],
@@ -141,7 +154,7 @@ pub fn pattern_tags(language: &str) -> impl Iterator<Item = &str> {
         "no" => &["nb", "nn"],
         _ => &[],
     };
-    std::iter::once(language).chain(others.iter().copied())
+    is_valid_tag(language).then_some(language).into_iter().chain(others.iter().copied())
 }
 
 /// Whether the patterns of `language` ([`normalize_language`]) are built in, so that no
@@ -204,6 +217,11 @@ impl Source {
             Source::BuiltIn(language) => language.break_indexes(cps),
             Source::File(file) => file.break_indexes(cps),
         }
+    }
+
+    /// Whether the word is one of the exceptions of a pattern file.
+    fn is_exception(&self, cps: &[Codepoint]) -> bool {
+        matches!(self, Source::File(file) if file.is_exception(cps))
     }
 
     /// A letter that an explicit hyphen can stand after or before: of the Latin and Cyrillic
@@ -300,7 +318,9 @@ impl Hyphenator {
         }
 
         let mut indexes = self.source.break_indexes(&cps);
-        if include_fallback && indexes.is_empty() {
+        // A word of the exceptions of a pattern file breaks only where they say, never by the
+        // fallback: an exception without breaks is a word never to break, as in TeX.
+        if include_fallback && indexes.is_empty() && !self.source.is_exception(&cps) {
             let (min_prefix, min_suffix) = self.source.min_letters();
             indexes = (min_prefix..).take_while(|index| index + min_suffix <= cps.len()).collect();
         }

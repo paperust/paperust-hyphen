@@ -167,7 +167,8 @@ impl Header {
         let mut tag = [0; MAX_TAG_LEN];
         tag.copy_from_slice(&header[8..16]);
         let len = tag.iter().position(|byte| *byte == 0).unwrap_or(MAX_TAG_LEN);
-        if len < 2 || !tag[..len].iter().all(u8::is_ascii_lowercase) || tag[len..].iter().any(|byte| *byte != 0) {
+        let name = std::str::from_utf8(&tag[..len]).unwrap_or("");
+        if !crate::is_valid_tag(name) || tag[len..].iter().any(|byte| *byte != 0) {
             return Err(PatternError::Malformed("language tag"));
         }
         let pair = |at: usize| (u32_at(header, at), u32_at(header, at + 4));
@@ -368,13 +369,30 @@ impl PatternFile {
 
     /// Indexes of the code points before which a break is allowed: those of the exception for
     /// the word if there is one, else those of the patterns.
-    pub(crate) fn break_indexes(&self, cps: &[Codepoint]) -> Vec<usize> {
-        let (min_prefix, min_suffix) = self.min_letters();
+    /// The word in lower case as the exceptions keep it, `None` if a character is no letter of
+    /// the file.
+    fn key(&self, cps: &[Codepoint]) -> Option<Vec<u8>> {
         let mut key = Vec::with_capacity(cps.len());
         for cp in cps {
-            let Some(lower) = self.lower(cp.value).and_then(char::from_u32) else { return Vec::new() };
+            let lower = self.lower(cp.value).and_then(char::from_u32)?;
             key.extend_from_slice(lower.encode_utf8(&mut [0; 4]).as_bytes());
         }
+        Some(key)
+    }
+
+    /// Whether the word is one of the exceptions.
+    pub(crate) fn is_exception(&self, cps: &[Codepoint]) -> bool {
+        self.key(cps).is_some_and(|key| self.exception(&key).is_some())
+    }
+
+    /// Exposes the bytes of the file as read, header included.
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.data
+    }
+
+    pub(crate) fn break_indexes(&self, cps: &[Codepoint]) -> Vec<usize> {
+        let (min_prefix, min_suffix) = self.min_letters();
+        let Some(key) = self.key(cps) else { return Vec::new() };
         if let Some(breaks) = self.exception(&key) {
             return breaks
                 .iter()
@@ -487,6 +505,22 @@ mod tests {
         assert_eq!(explicit.iter().map(|info| info.byte_offset).collect::<Vec<_>>(), [3]);
         assert_eq!(hyphenator.language(), Some("pl"));
         assert!(hyphenator.is_from_file());
+    }
+
+    #[test]
+    fn an_exception_without_breaks_is_never_broken() {
+        let hyphenator = Hyphenator::with_patterns(std::sync::Arc::new(
+            PatternFile::parse(file(&[("abcdefgh", &[]), ("gdzie", &[3])])).unwrap(),
+        ));
+        let offsets = |word: &str, fallback: bool| {
+            hyphenator.break_offsets(word.as_bytes(), fallback).iter().map(|info| info.byte_offset).collect::<Vec<_>>()
+        };
+        assert_eq!(offsets("abcdefgh", true), Vec::<usize>::new(), "no fallback for a word never to break");
+        assert_eq!(offsets("ABCDEFGH.", true), Vec::<usize>::new());
+        assert_eq!(offsets("gdzie", true), [3], "the breaks of an exception, no others");
+        // A word that is no exception still gets the fallback where no pattern breaks it.
+        assert_eq!(offsets("abcdefg", true), [2, 3, 4, 5]);
+        assert_eq!(offsets("abcdefg", false), Vec::<usize>::new());
     }
 
     #[test]

@@ -54,6 +54,13 @@ fn languages_are_normalised_for_pattern_files() {
     assert_eq!(normalize_language("cze"), "cs");
     assert_eq!(normalize_language("nob"), "nb");
     assert_eq!(normalize_language(""), "");
+    // Only a primary subtag of 2 to 8 letters names a language: the result is a safe file name.
+    for hostile in ["../x", "a b", "pl\nfoo=1", "pl=x", "x", "abcdefghi", "p.l", "pl/x", "ś", " pl"] {
+        assert_eq!(normalize_language(hostile), "", "{hostile:?}");
+        assert_eq!(pattern_tags(hostile).count(), 0, "{hostile:?}");
+    }
+    assert_eq!(normalize_language("pl-PL\nfoo"), "pl", "only the primary subtag counts");
+    assert!(paperust_hyphen::is_valid_tag("pl") && !paperust_hyphen::is_valid_tag("PL"));
     assert_eq!(pattern_tags("nb").collect::<Vec<_>>(), ["nb", "no", "nn"]);
     assert_eq!(pattern_tags("no").collect::<Vec<_>>(), ["no", "nb", "nn"]);
     assert_eq!(pattern_tags("pl").collect::<Vec<_>>(), ["pl"]);
