@@ -1,6 +1,6 @@
 [package]
 name = "paperust-hyphen"
-description = "Hyphenation for an e-reader: explicit hyphens and Liang patterns for seven languages"
+description = "Hyphenation for an e-reader: explicit hyphens and Liang patterns, built in for seven languages and from pattern files for others"
 keywords = ["hyphenation", "liang", "typesetting"]
 categories = ["text-processing"]
 readme = "README.md"
