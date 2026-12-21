@@ -198,7 +198,9 @@ regenerate the books there.
 - [paperust-text](https://github.com/paperust/paperust-text) (normal dependency): UTF-8 decoding of
   words.
 
-Used by [paperust-layout](https://github.com/paperust/paperust-layout).
+Used by [paperust-layout](https://github.com/paperust/paperust-layout) and by
+[paperust-app](https://github.com/paperust/paperust/tree/main/crates/paperust-app), which reads
+the pattern files from the card.
 
 ## Documentation
 
