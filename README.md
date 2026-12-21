@@ -1,6 +1,6 @@
 # paperust-hyphen
 
-Hyphenation at explicit hyphens and by Liang patterns for seven languages.
+Hyphenation at explicit hyphens and by Liang patterns, built in for seven languages and from pattern files for others.
 
 The hyphenation layer of [Paperust](https://github.com/paperust/paperust), an independent firmware
 for Xteink e-paper readers. Given a word and the language of the book, it returns the byte offsets
