@@ -92,7 +92,34 @@ impl std::error::Error for PatternError {}
 
 /// The 32-bit FNV-1a hash of `bytes`: the checksum of a pattern file.
 pub fn checksum(bytes: &[u8]) -> u32 {
-    bytes.iter().fold(0x811c_9dc5, |hash: u32, byte| (hash ^ u32::from(*byte)).wrapping_mul(0x0100_0193))
+    let mut checksum = Checksum::new();
+    checksum.update(bytes);
+    checksum.value()
+}
+
+/// The checksum of a pattern file ([`checksum`]) over bytes that come in pieces, as from a file
+/// read through a small buffer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Checksum(u32);
+
+impl Checksum {
+    pub const fn new() -> Self {
+        Self(0x811c_9dc5)
+    }
+
+    pub fn update(&mut self, bytes: &[u8]) {
+        self.0 = bytes.iter().fold(self.0, |hash, byte| (hash ^ u32::from(*byte)).wrapping_mul(0x0100_0193));
+    }
+
+    pub const fn value(self) -> u32 {
+        self.0
+    }
+}
+
+impl Default for Checksum {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// The header of a pattern file, checked on its own: what names the file for a cache before it
@@ -494,6 +521,18 @@ mod tests {
         let exception_word = good.len() - 1 - 1 - 5;
         assert_eq!(changed(exception_word - 1, 50, true), PatternError::Malformed("exceptions"));
         assert_eq!(changed(good.len() - 1, 5, true), PatternError::Malformed("exceptions"), "a break past the word");
+    }
+
+    #[test]
+    fn the_checksum_takes_its_bytes_in_pieces() {
+        let bytes = file(&[("nigdy", &[2])]);
+        let mut pieces = Checksum::new();
+        for piece in bytes.chunks(7) {
+            pieces.update(piece);
+        }
+        assert_eq!(pieces.value(), checksum(&bytes));
+        assert_eq!(checksum(b""), 0x811c_9dc5);
+        assert_eq!(checksum(b"a"), 0xe40c_292c, "FNV-1a");
     }
 
     #[test]
