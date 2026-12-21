@@ -23,6 +23,8 @@ workspace = true
 
 [workspace]
 resolver = "3"
+# The converter of TeX patterns to pattern files: a host tool, not part of the library.
+members = ["tools/hyph-convert"]
 
 [workspace.package]
 version = "0.0.0"
