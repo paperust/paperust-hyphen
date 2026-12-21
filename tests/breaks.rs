@@ -44,3 +44,20 @@ fn language_tags_are_normalised() {
     assert_eq!(Hyphenator::for_language("xx").language(), None);
     assert_eq!(Hyphenator::for_language("").language(), None);
 }
+
+#[test]
+fn languages_are_normalised_for_pattern_files() {
+    use paperust_hyphen::{is_built_in, normalize_language, pattern_tags};
+    assert_eq!(normalize_language("pt-BR"), "pt");
+    assert_eq!(normalize_language("POL"), "pl");
+    assert_eq!(normalize_language("nl_BE"), "nl");
+    assert_eq!(normalize_language("cze"), "cs");
+    assert_eq!(normalize_language("nob"), "nb");
+    assert_eq!(normalize_language(""), "");
+    assert_eq!(pattern_tags("nb").collect::<Vec<_>>(), ["nb", "no", "nn"]);
+    assert_eq!(pattern_tags("no").collect::<Vec<_>>(), ["no", "nb", "nn"]);
+    assert_eq!(pattern_tags("pl").collect::<Vec<_>>(), ["pl"]);
+    assert!(is_built_in("en") && is_built_in("uk") && !is_built_in("pl") && !is_built_in(""));
+    // A language that is not built in selects no patterns by its tag alone.
+    assert_eq!(Hyphenator::for_language("pl-PL").language(), None);
+}
