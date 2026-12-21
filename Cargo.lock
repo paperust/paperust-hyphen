@@ -10,6 +10,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "paperust-hyphen-convert"
+version = "0.0.0"
+dependencies = [
+ "paperust-hyphen",
+]
+
+[[package]]
 name = "paperust-text"
 version = "0.0.0"
 

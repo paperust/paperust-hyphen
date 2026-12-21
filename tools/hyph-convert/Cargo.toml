@@ -1,0 +1,19 @@
+[package]
+name = "paperust-hyphen-convert"
+description = "Converts TeX hyphenation patterns (hyph-utf8) to the pattern files of paperust-hyphen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "hyph-convert"
+path = "src/main.rs"
+
+[dependencies]
+paperust-hyphen = { path = "../.." }
+
+[lints]
+workspace = true

@@ -30,3 +30,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The pattern trie of the converter in tools/hyph-convert, and the serialized
+automaton that the built-in tries and the pattern files use, follow the hypher
+project (https://github.com/typst/hypher), licensed under either of the Apache
+License, Version 2.0 or the MIT license.
+
+The files in patterns/source are hyphenation patterns of hyph-utf8
+(https://github.com/hyphenation/tex-hyphen, tag CTAN-2024.12.31), unchanged.
+The files in patterns/*.hyph are converted from them. Each is distributed
+under the licence stated in the header of its source file, which also names
+its copyright holders:
+
+- da: Copyright (C) 1994 Frank Jensen; LPPL 1.3 or later, or MIT (MIT taken).
+- et: Copyright (C) 2004-2015 Enn Saar; MIT, or LPPL 1.3 or later (MIT taken).
+- lt: Copyright (C) 1992 Sigitas Tolušis, Yannis Haralambous; MIT.
+- nl: Copyright (C) 1996 Piet Tutelaers; MIT.
+- pl: Copyright (C) 1987-1995 Hanna Kołodziejska, Bogusław Jackowski,
+  Marek Ryćko; MIT.
+- pt: Copyright (C) 1987, 1994, 1996, 2015 Pedro J. de Rezende,
+  1996, 2015 J. Joao Dias Almeida; BSD 3-clause. Redistributions of pt.hyph
+  must reproduce this notice, the conditions and the disclaimer in the header
+  of patterns/source/hyph-pt.tex.
+- sl: Copyright (C) 1990 Matjaž Vrečko; LPPL 1 or later, or MIT (MIT taken).
