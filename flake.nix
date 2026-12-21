@@ -1,5 +1,5 @@
 {
-  description = "paperust-hyphen: dev shell (build, tests)";
+  description = "paperust-hyphen: dev shell (build, tests, fuzzing)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -13,6 +13,9 @@
           packages = with pkgs; [
             cargo rustc clippy rustfmt rust-analyzer
             just
+            # Fuzzing of the reader of pattern files (fuzz/, `just fuzz`); runs on this stable
+            # rustc, see justfile.
+            cargo-fuzz
             # The generators in tools/.
             python3
           ];
