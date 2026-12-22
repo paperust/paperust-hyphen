@@ -165,7 +165,7 @@ letters, that the files of `patterns/` are what the converter makes, and that ba
 refused.
 
 CI (`.github/workflows/check.yaml`) checks out every library repository and `tools/siblings` of
-the firmware repository next to this one (with the `SIBLINGS_TOKEN` secret), installs the shared
+the firmware repository next to this one, installs the shared
 configuration and runs `nix develop -c just check`.
 
 ## Test data
